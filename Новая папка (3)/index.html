@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeloPay — Raqamli Bank, Internet-Banking va To‘lov Ekotizimi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Interactive Financial Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        velo: {
+                            obsidian: '#050814',
+                            navy: '#0A1024',
+                            surface: '#101833',
+                            elevated: '#162144',
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            violet: '#8B5CF6',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow-pulse': 'glowPulse 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glowPulse: {
+                            '0%, 100%': { opacity: 0.45 },
+                            '50%': { opacity: 0.85 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050814;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(16, 24, 51, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-strong {
+            background: rgba(10, 16, 36, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #06B6D4 0%, #10B981 55%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .mesh-bg {
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(6, 182, 212, 0.14) 0px, transparent 45%),
+                radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.12) 0px, transparent 45%),
+                radial-gradient(at 50% 85%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+        }
+        /* 3D Karta aylantirish (Flip) effekti */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06B6D4, #10B981);
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #050814; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+    </style>
+</head>
+<body class="antialiased mesh-bg min-h-screen flex flex-col selection:bg-velo-cyan selection:text-velo-obsidian">
+
+    <!-- Jonli Toast Xabarnomalar Konteyneri -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Yuqori Ekotizim Navigatsiya Paneli -->
+    <header class="sticky top-0 z-40 glass-strong border-b border-white/10">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-18 py-3 gap-4">
+                
+                <!-- Brend Logotipi -->
+                <button onclick="switchMainView('landing')" class="flex items-center gap-3 text-left group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-velo-cyan via-velo-emerald to-velo-violet p-[1.5px] shadow-lg shadow-velo-cyan/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-velo-obsidian rounded-[10.5px] flex items-center justify-center">
+                            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+                                <path d="M3 11H11" stroke="#06B6D4" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M2 18H9" stroke="#10B981" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M5 25H12" stroke="#8B5CF6" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M13 8L20.5 28L30 8" stroke="url(#v_logo_grad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <defs>
+                                    <linearGradient id="v_logo_grad" x1="13" y1="8" x2="30" y2="28" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#06B6D4"/>
+                                        <stop offset="0.5" stop-color="#10B981"/>
+                                        <stop offset="1" stop-color="#8B5CF6"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-extrabold text-xl tracking-tight text-white">Velo<span class="text-velo-cyan">Pay</span></span>
+                            <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-velo-cyan/20 text-velo-cyan rounded">SuperApp</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 hidden sm:block">Raqamli Bank & Ekotizim</p>
+                    </div>
+                </button>
+
+                <!-- Asosiy Bo'limlar Switcher (Desktop) -->
+                <nav class="hidden xl:flex items-center gap-1.5 bg-velo-obsidian/90 p-1.5 rounded-2xl border border-white/10">
+                    <button onclick="switchMainView('landing')" data-view="landing" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> Asosiy
+                    </button>
+                    <button onclick="switchMainView('cabinet')" data-view="cabinet" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-building-columns"></i> VeloBank Kabinet
+                    </button>
+                    <button onclick="switchMainView('payments')" data-view="payments" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> To‘lovlar & P2P
+                    </button>
+                    <button onclick="switchMainView('credit')" data-view="credit" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Kredit & Nasiya
+                    </button>
+                    <button onclick="switchMainView('invest')" data-view="invest" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i> Omonat & Tahlil
+                    </button>
+                    <button onclick="switchMainView('business')" data-view="business" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-briefcase"></i> VeloBusiness
+                    </button>
+                </nav>
+
+                <!-- O'ng tomon: Umumiy Balans Pill + Profil -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div onclick="switchMainView('cabinet')" class="cursor-pointer hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-velo-surface border border-white/10 hover:border-velo-cyan/40 transition-all">
+                        <div class="w-2 h-2 rounded-full bg-velo-emerald animate-pulse"></div>
+                        <div>
+                            <div class="text-[10px] text-slate-400 leading-none">Asosiy balans</div>
+                            <div id="header-uzs-balance" class="font-display font-bold text-xs text-white mt-0.5">18 450 000 UZS</div>
+                        </div>
+                    </div>
+
+                    <button onclick="openNewCardModal()" class="hidden md:flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-velo-obsidian bg-gradient-to-r from-velo-cyan to-velo-emerald hover:opacity-95 transition-all shadow-lg shadow-velo-cyan/20">
+                        <i class="fa-solid fa-plus"></i> Karta ochish
+                    </button>
+
+                    <!-- Mobil menyu tugmasi -->
+                    <button onclick="toggleMobileNav()" class="xl:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planshet va Mobil uchun gorizontal tezkor navigatsiya -->
+            <div id="mobile-nav-drawer" class="hidden xl:hidden pb-4 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button onclick="switchMainView('landing'); toggleMobileNav();" data-view="landing" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-compass w-4"></i> Asosiy sahifa
+                </button>
+                <button onclick="switchMainView('cabinet'); toggleMobileNav();" data-view="cabinet" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns w-4"></i> VeloBank Kabinet
+                </button>
+                <button onclick="switchMainView('payments'); toggleMobileNav();" data-view="payments" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-bolt w-4"></i> To‘lovlar & P2P
+                </button>
+                <button onclick="switchMainView('credit'); toggleMobileNav();" data-view="credit" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-dollar w-4"></i> Kredit & Nasiya
+                </button>
+                <button onclick="switchMainView('invest'); toggleMobileNav();" data-view="invest" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line w-4"></i> Omonat & Tahlil
+                </button>
+                <button onclick="switchMainView('business'); toggleMobileNav();" data-view="business" class="nav-tab-btn p-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2">
+                    <i class="fa-solid fa-briefcase w-4"></i> VeloBusiness
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ASOSIY KONTENT KONTEYNERI -->
+    <main class="flex-1">
+
+        <!-- ===================================================================== -->
+        <!-- 1-BO'LIM: ASOSIY (FLAGSHIP LANDING & EKOTIZIM)                        -->
+        <!-- ===================================================================== -->
+        <section id="view-landing" class="app-view space-y-20 pb-20">
+            
+            <!-- Hero Section -->
+            <div class="relative pt-10 sm:pt-16 pb-12 overflow-hidden">
+                <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
+                    <div class="grid lg:grid-cols-12 gap-10 items-center">
+                        
+                        <!-- Chap ustun -->
+                        <div class="lg:col-span-7 space-y-7">
+                            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass border border-velo-cyan/30 text-xs font-semibold text-velo-cyan">
+                                <span class="w-2 h-2 rounded-full bg-velo-emerald animate-ping"></span>
+                                <span>O‘zbekistonning yangi avlod raqamli banki • Litsenziya №94</span>
+                            </div>
+
+                            <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] tracking-tight text-white">
+                                Moliyaviy erkinlikning <span class="gradient-text">yangi tezligi</span>
+                            </h1>
+
+                            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+                                <strong>VeloPay</strong> — oddiy to‘lov ilovasi emas, balki to‘liq raqamli bank ekotizimi. 0% komissiyali P2P o‘tkazmalar, bir zumda rasmiylashtiriladigan 100 mln so‘mgacha mikroqarz, 24% yillik omonatlar va xalqaro Visa/Mastercard kartalar yagona kabinetda.
+                            </p>
+
+                            <!-- Tezkor Ekotizim Tugmalari -->
+                            <div class="flex flex-wrap gap-3.5">
+                                <button onclick="switchMainView('cabinet')" class="px-6 py-4 rounded-2xl font-display font-bold text-sm text-velo-obsidian bg-gradient-to-r from-velo-cyan to-velo-emerald hover:shadow-xl hover:shadow-velo-cyan/25 transition-all flex items-center gap-2.5">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span>Internet-Bankingga kirish</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                                <button onclick="switchMainView('credit')" class="px-6 py-4 rounded-2xl font-display font-bold text-sm text-white glass hover:bg-white/10 border border-white/15 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-bolt text-velo-cyan"></i>
+                                    <span>Onlayn Kredit olish</span>
+                                </button>
+                                <button onclick="openNewCardModal()" class="px-6 py-4 rounded-2xl font-display font-bold text-sm text-white glass hover:bg-white/10 border border-white/15 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-credit-card text-velo-violet"></i>
+                                    <span>Bepul karta ochish</span>
+                                </button>
+                            </div>
+
+                            <!-- Real-time Valyuta Kurslari & Tezkor Konverter Vidjeti -->
+                            <div class="glass rounded-3xl p-5 sm:p-6 border border-white/10 max-w-2xl">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-arrow-right-arrow-left text-velo-cyan"></i>
+                                        <span class="font-display font-bold text-sm text-white">VeloPay Valyuta Ayirboshlash</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-xs">
+                                        <span class="text-slate-400">USD: <strong class="text-velo-emerald">12 850</strong></span>
+                                        <span class="text-slate-400">EUR: <strong class="text-velo-cyan">13 920</strong></span>
+                                        <span class="text-slate-400">RUB: <strong class="text-violet-400">138.5</strong></span>
+                                    </div>
+                                </div>
+                                <div class="grid sm:grid-cols-11 gap-3 items-center">
+                                    <div class="sm:col-span-5 bg-velo-obsidian/90 rounded-2xl p-3 border border-white/10">
+                                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                            <span>Sotasiz</span>
+                                            <select id="landing-conv-from" onchange="calcLandingCurrency()" class="bg-transparent text-velo-cyan font-bold focus:outline-none">
+                                                <option value="USD" class="bg-velo-navy">USD</option>
+                                                <option value="UZS" class="bg-velo-navy">UZS</option>
+                                                <option value="EUR" class="bg-velo-navy">EUR</option>
+                                                <option value="RUB" class="bg-velo-navy">RUB</option>
+                                            </select>
+                                        </div>
+                                        <input type="number" id="landing-conv-amount" value="100" oninput="calcLandingCurrency()" class="w-full bg-transparent font-mono font-bold text-lg text-white focus:outline-none">
+                                    </div>
+                                    <div class="sm:col-span-1 flex justify-center">
+                                        <button onclick="swapLandingCurrency()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-velo-cyan hover:text-velo-obsidian flex items-center justify-center transition-all">
+                                            <i class="fa-solid fa-repeat text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sm:col-span-5 bg-velo-obsidian/90 rounded-2xl p-3 border border-white/10">
+                                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                            <span>Olasiz (0% komissiya)</span>
+                                            <select id="landing-conv-to" onchange="calcLandingCurrency()" class="bg-transparent text-velo-emerald font-bold focus:outline-none">
+                                                <option value="UZS" class="bg-velo-navy">UZS</option>
+                                                <option value="USD" class="bg-velo-navy">USD</option>
+                                                <option value="EUR" class="bg-velo-navy">EUR</option>
+                                                <option value="RUB" class="bg-velo-navy">RUB</option>
+                                            </select>
+                                        </div>
+                                        <div id="landing-conv-result" class="font-mono font-bold text-lg text-velo-emerald">1 285 000</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- O'ng ustun: Interaktiv Super-App Kartalar Steki -->
+                        <div class="lg:col-span-5">
+                            <div class="relative max-w-md mx-auto animate-float">
+                                <div class="absolute -inset-4 bg-gradient-to-tr from-velo-cyan/20 via-velo-emerald/15 to-velo-violet/20 rounded-[36px] blur-2xl"></div>
+                                
+                                <!-- Premium Black Metal Mastercard -->
+                                <div class="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-[#141C38] via-[#0B1126] to-[#050814] border border-white/20 shadow-2xl overflow-hidden">
+                                    <div class="absolute top-0 right-0 w-48 h-48 bg-velo-cyan/15 rounded-full blur-2xl"></div>
+                                    <div class="flex items-center justify-between mb-6">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-display font-extrabold text-xl text-white">Velo<span class="text-velo-cyan">Pay</span></span>
+                                            <span class="px-2 py-0.5 rounded bg-gradient-to-r from-amber-400/20 to-yellow-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">BLACK METAL</span>
+                                        </div>
+                                        <i class="fa-solid fa-wifi rotate-90 text-slate-400"></i>
+                                    </div>
+
+                                    <div class="mb-6">
+                                        <span class="text-xs text-slate-400">Umumiy multi-valyuta aktivlar</span>
+                                        <div id="landing-hero-balance" class="font-display font-extrabold text-3xl text-white mt-1">18 450 000 UZS</div>
+                                        <div class="flex items-center gap-3 mt-1.5 text-xs">
+                                            <span class="text-velo-emerald font-semibold">+ $1,240.00 USD</span>
+                                            <span class="text-slate-500">•</span>
+                                            <span class="text-velo-cyan font-semibold">+ €420.00 EUR</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                                        <div>
+                                            <div class="font-mono text-sm tracking-widest text-slate-200">5300 •••• •••• 9012</div>
+                                            <div class="text-[10px] text-slate-400 mt-0.5">SARDORBEK ALIMOV • 11/30</div>
+                                        </div>
+                                        <div class="flex -space-x-2">
+                                            <div class="w-7 h-7 rounded-full bg-rose-500/90"></div>
+                                            <div class="w-7 h-7 rounded-full bg-amber-400/90"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mini tezkor harakatlar paneli -->
+                                <div class="mt-4 grid grid-cols-4 gap-2.5">
+                                    <button onclick="switchMainView('payments')" class="glass rounded-2xl p-3 text-center hover:border-velo-cyan/50 transition-all group">
+                                        <div class="w-9 h-9 mx-auto rounded-xl bg-velo-cyan/15 text-velo-cyan flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-200">O‘tkazma</span>
+                                    </button>
+                                    <button onclick="switchMainView('payments')" class="glass rounded-2xl p-3 text-center hover:border-velo-emerald/50 transition-all group">
+                                        <div class="w-9 h-9 mx-auto rounded-xl bg-velo-emerald/15 text-velo-emerald flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-receipt text-sm"></i>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-200">To‘lovlar</span>
+                                    </button>
+                                    <button onclick="switchMainView('credit')" class="glass rounded-2xl p-3 text-center hover:border-velo-violet/50 transition-all group">
+                                        <div class="w-9 h-9 mx-auto rounded-xl bg-velo-violet/15 text-velo-violet flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-percent text-sm"></i>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-200">Mikroqarz</span>
+                                    </button>
+                                    <button onclick="switchMainView('invest')" class="glass rounded-2xl p-3 text-center hover:border-amber-400/50 transition-all group">
+                                        <div class="w-9 h-9 mx-auto rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-piggy-bank text-sm"></i>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-200">Omonat 24%</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekotizim Modullari Katalogi -->
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-velo-cyan">Barchasi bitta ilovada</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-1">VeloPay Ekotizimi</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 max-w-md">Har bir bo‘lim ustiga bosib uning to‘liq interaktiv funksiyalarini jonli rejimda sinab ko‘ring.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div onclick="switchMainView('cabinet')" class="cursor-pointer glass rounded-3xl p-6 hover:border-velo-cyan/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-velo-cyan/15 text-velo-cyan flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <span class="text-xs font-bold text-velo-cyan group-hover:translate-x-1 transition-transform">Ochish <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">VeloBank Shaxsiy Kabinet</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">Multi-valyuta hisoblar, kartalarni aylantirib CVV ko‘rish, muzlatish, limit o‘rnatish va cheklarni yuklab olish.</p>
+                    </div>
+
+                    <div onclick="switchMainView('payments')" class="cursor-pointer glass rounded-3xl p-6 hover:border-velo-emerald/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-velo-emerald/15 text-velo-emerald flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <span class="text-xs font-bold text-velo-emerald group-hover:translate-x-1 transition-transform">Ochish <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">To‘lovlar va P2P Hub</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">Humo/Uzcard/Visa o‘rtasida 0% o‘tkazmalar, valyuta konvertatsiyasi, kommunal, soliq va DYHXX jarimalar to‘lovi.</p>
+                    </div>
+
+                    <div onclick="switchMainView('credit')" class="cursor-pointer glass rounded-3xl p-6 hover:border-velo-violet/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-velo-violet/15 text-velo-violet flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                            </div>
+                            <span class="text-xs font-bold text-velo-violet group-hover:translate-x-1 transition-transform">Ochish <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">VeloNasiya & Mikroqarz</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">2 daqiqada onlayn skoring orqali 100 mln so‘mgacha kredit yoki 0% boshlang‘ich to‘lovli muddatli to‘lov limiti.</p>
+                    </div>
+
+                    <div onclick="switchMainView('invest')" class="cursor-pointer glass rounded-3xl p-6 hover:border-amber-400/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <span class="text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform">Ochish <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">Omonatlar va Moliyaviy Tahlil</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">Yillik 24% UZS va 6% USD omonatlar kalkulyatori hamda xarajatlaringizning interaktiv diagrammasi.</p>
+                    </div>
+
+                    <div onclick="switchMainView('business')" class="cursor-pointer glass rounded-3xl p-6 hover:border-blue-400/50 transition-all group">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-qrcode"></i>
+                            </div>
+                            <span class="text-xs font-bold text-blue-400 group-hover:translate-x-1 transition-transform">Ochish <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">VeloBusiness & QR Generator</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">Tadbirkorlar uchun jonli QR-to‘lov generatori, ekvayring kalkulyatori va B2B hisob-raqam boshqaruvi.</p>
+                    </div>
+
+                    <div class="glass rounded-3xl p-6 border border-velo-emerald/25 bg-gradient-to-br from-velo-surface to-velo-navy">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-velo-emerald/20 text-velo-emerald flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-velo-emerald/15 text-velo-emerald text-[10px] font-bold">PCI DSS 4.0</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white">Bank darajasidagi xavfsizlik</h3>
+                        <p class="text-sm text-slate-400 mt-2 leading-relaxed">3D-Secure 2.0, AI antifrod monitoringi, biometrik tasdiqlash va O‘zbekiston Omonatlarni kafolatlash fondi himoyasi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hamkor Brendlar va Keshbek Tarmog'i -->
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6">
+                <div class="glass rounded-3xl p-6 sm:p-10 border border-white/10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-velo-emerald">Keshbek hamkorlar</span>
+                            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Har bir xariddan 15% gacha keshbek</h3>
+                        </div>
+                        <button onclick="switchMainView('payments')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white self-start">
+                            Hamkorlarda to‘lash
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-extrabold text-lg mb-2">K</div>
+                            <div class="font-bold text-sm text-white">Korzinka</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">3% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center font-extrabold text-lg mb-2">U</div>
+                            <div class="font-bold text-sm text-white">Uzum Market</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">5% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-extrabold text-lg mb-2">Y</div>
+                            <div class="font-bold text-sm text-white">Yandex Go</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">7% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-yellow-400/20 text-yellow-300 flex items-center justify-center font-extrabold text-lg mb-2">B</div>
+                            <div class="font-bold text-sm text-white">Beeline</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">4% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-extrabold text-lg mb-2">Uc</div>
+                            <div class="font-bold text-sm text-white">Ucell</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">4% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center font-extrabold text-lg mb-2">L</div>
+                            <div class="font-bold text-sm text-white">Lukoil</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">6% keshbek</span>
+                        </div>
+                        <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10 text-center hover:border-velo-emerald/50 transition-all">
+                            <div class="w-11 h-11 mx-auto rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center font-extrabold text-lg mb-2">KFC</div>
+                            <div class="font-bold text-sm text-white">KFC</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">10% keshbek</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ko'p beriladigan savollar (FAQ Akkordeon) -->
+            <div class="max-w-4xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-8">
+                    <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Ko‘p beriladigan savollar</h3>
+                </div>
+                <div class="space-y-3" id="faq-list">
+                    <div class="glass rounded-2xl border border-white/10 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between font-display font-bold text-sm sm:text-base text-white">
+                            <span>VeloPay orqali karta-kartaga pul o‘tkazish komissiyasi qancha?</span>
+                            <i class="fa-solid fa-chevron-down text-velo-cyan transition-transform"></i>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-5 text-sm text-slate-300 border-t border-white/5 pt-3">
+                            Barcha identifikatsiyadan o‘tgan foydalanuvchilar uchun oyiga 15 000 000 so‘mgacha Uzcard va Humo kartalari o‘rtasidagi P2P o‘tkazmalar mutlaqo <strong>0% komissiya</strong> bilan amalga oshiriladi.
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl border border-white/10 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between font-display font-bold text-sm sm:text-base text-white">
+                            <span>Onlayn mikroqarzni qanday olish mumkin?</span>
+                            <i class="fa-solid fa-chevron-down text-velo-cyan transition-transform"></i>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-5 text-sm text-slate-300 border-t border-white/5 pt-3">
+                            «Kredit & Nasiya» bo‘limiga o‘ting, kerakli summa va muddatni tanlang. MyID orqali tasdiqlashdan so‘ng 2 daqiqa ichida mablag‘ VeloPay kartangizga tushiriladi.
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl border border-white/10 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between font-display font-bold text-sm sm:text-base text-white">
+                            <span>VeloPay omonatlari kafolatlanganmi?</span>
+                            <i class="fa-solid fa-chevron-down text-velo-cyan transition-transform"></i>
+                        </button>
+                        <div class="faq-answer hidden px-5 pb-5 text-sm text-slate-300 border-t border-white/5 pt-3">
+                            Ha, VeloPay Raqamli Bankidagi barcha jismoniy shaxslar omonatlari O‘zbekiston Respublikasi Fuqarolarning banklardagi omonatlarini kafolatlash fondi tomonidan 100% himoyalangan.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 2-BO'LIM: VELOBANK KABINET (TO'LIQ INTERNET-BANKING)                  -->
+        <!-- ===================================================================== -->
+        <section id="view-cabinet" class="app-view hidden py-8 pb-20">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
+                
+                <!-- Yuqori Salomatlik & Multi-Valyuta Hisoblar -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-velo-cyan uppercase tracking-wider">Shaxsiy Internet-Banking</span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Xush kelibsiz, Sardorbek Alimov!</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="openNewCardModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-velo-cyan to-velo-emerald text-velo-obsidian font-bold text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Yangi karta ochish
+                        </button>
+                        <button onclick="switchMainView('payments')" class="px-4 py-2.5 rounded-xl glass hover:bg-white/10 text-white font-bold text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane text-velo-cyan"></i> O‘tkazma qilish
+                        </button>
+                        <button onclick="resetDemoState()" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 text-xs" title="Barcha balanslarni asl holiga qaytarish">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 ta Multi-Valyuta Hisob Kartochkalari -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass rounded-2xl p-5 border border-velo-cyan/25">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span>Asosiy UZS hisob</span>
+                            <span class="px-2 py-0.5 rounded bg-velo-cyan/15 text-velo-cyan font-bold">UZS</span>
+                        </div>
+                        <div id="cab-bal-uzs" class="font-display font-extrabold text-2xl text-white">18 450 000</div>
+                        <div class="text-[11px] text-slate-400 mt-1">So‘m • Barcha kartalar jami</div>
+                    </div>
+
+                    <div class="glass rounded-2xl p-5 border border-velo-emerald/25">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span>Valyuta hisobi (USD)</span>
+                            <span class="px-2 py-0.5 rounded bg-velo-emerald/15 text-velo-emerald font-bold">USD</span>
+                        </div>
+                        <div id="cab-bal-usd" class="font-display font-extrabold text-2xl text-velo-emerald">$1,240.00</div>
+                        <div class="text-[11px] text-slate-400 mt-1">≈ <span id="cab-usd-in-uzs">15 934 000</span> UZS</div>
+                    </div>
+
+                    <div class="glass rounded-2xl p-5 border border-velo-violet/25">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span>Yevro hisobi (EUR)</span>
+                            <span class="px-2 py-0.5 rounded bg-velo-violet/15 text-velo-violet font-bold">EUR</span>
+                        </div>
+                        <div id="cab-bal-eur" class="font-display font-extrabold text-2xl text-violet-300">€420.00</div>
+                        <div class="text-[11px] text-slate-400 mt-1">≈ <span id="cab-eur-in-uzs">5 846 400</span> UZS</div>
+                    </div>
+
+                    <div class="glass rounded-2xl p-5 border border-amber-400/25">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                            <span>Keshbek hamyoni</span>
+                            <button onclick="claimAllCashback()" class="text-[11px] font-bold text-amber-300 hover:underline">Balansga o‘tkazish →</button>
+                        </div>
+                        <div id="cab-bal-cashback" class="font-display font-extrabold text-2xl text-amber-400">128 500 UZS</div>
+                        <div class="text-[11px] text-slate-400 mt-1">1 keshbek = 1 so‘m</div>
+                    </div>
+                </div>
+
+                <!-- Kartalar Boshqaruvi va Tranzaksiyalar Tarixi -->
+                <div class="grid lg:grid-cols-12 gap-8">
+                    
+                    <!-- Chap ustun (5 col): Kartalar Karuseli va Boshqaruv Paneli -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="glass rounded-3xl p-6 border border-white/10">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-lg text-white">Mening kartalarim (<span id="cab-cards-count">3</span>)</h3>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="prevCard()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <button onclick="nextCard()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- 3D Flip Karta Konteyneri -->
+                            <div id="active-card-container" class="perspective-1000 w-full h-52 cursor-pointer" onclick="flipActiveCard()">
+                                <!-- JS orqali dinamik chiziladi -->
+                            </div>
+                            <p class="text-center text-[11px] text-slate-400 mt-2"><i class="fa-solid fa-hand-pointer mr-1 text-velo-cyan"></i> Karta raqami va CVV kodini ko‘rish uchun karta ustiga bosing</p>
+
+                            <!-- Tanlangan karta boshqaruv tugmalari -->
+                            <div class="mt-5 pt-5 border-t border-white/10 space-y-4">
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <button onclick="copyActiveCardNum()" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 text-center transition-all">
+                                        <i class="fa-regular fa-copy text-velo-cyan block mb-1"></i>
+                                        <span class="text-[11px] font-semibold">Nusxalash</span>
+                                    </button>
+                                    <button onclick="toggleFreezeActiveCard()" id="freeze-btn" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 text-center transition-all">
+                                        <i class="fa-solid fa-snowflake text-blue-400 block mb-1"></i>
+                                        <span id="freeze-btn-text" class="text-[11px] font-semibold">Muzlatish</span>
+                                    </button>
+                                    <button onclick="openPinModal()" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 text-center transition-all">
+                                        <i class="fa-solid fa-key text-amber-400 block mb-1"></i>
+                                        <span class="text-[11px] font-semibold">PIN-kod</span>
+                                    </button>
+                                </div>
+
+                                <!-- Kunlik sarf limiti slayderi -->
+                                <div class="bg-velo-obsidian/80 rounded-2xl p-4 border border-white/10">
+                                    <div class="flex justify-between text-xs mb-2">
+                                        <span class="text-slate-400">Kunlik onlayn to‘lov limiti</span>
+                                        <span id="card-limit-display" class="font-mono font-bold text-velo-cyan">10 000 000 UZS</span>
+                                    </div>
+                                    <input type="range" id="card-limit-slider" min="500000" max="50000000" step="500000" value="10000000" oninput="updateCardLimit(this.value)" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- O'ng ustun (7 col): To'liq Tranzaksiyalar Tarixi & Cheklar -->
+                    <div class="lg:col-span-7">
+                        <div class="glass rounded-3xl p-6 border border-white/10 h-full flex flex-col">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <h3 class="font-display font-bold text-lg text-white">Amaliyotlar tarixi</h3>
+                                <div class="relative w-full sm:w-64">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-xs text-slate-400"></i>
+                                    <input type="text" id="tx-search" oninput="renderTransactions()" placeholder="Qidirish (Korzinka, P2P...)" class="w-full bg-velo-obsidian border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-velo-cyan">
+                                </div>
+                            </div>
+
+                            <!-- Kategoriya filtrlari -->
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button onclick="setTxFilter('all')" data-filter="all" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-velo-cyan text-velo-obsidian">Barchasi</button>
+                                <button onclick="setTxFilter('transfer')" data-filter="transfer" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">O‘tkazmalar</button>
+                                <button onclick="setTxFilter('utility')" data-filter="utility" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Kommunal</button>
+                                <button onclick="setTxFilter('market')" data-filter="market" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Xaridlar</button>
+                                <button onclick="setTxFilter('income')" data-filter="income" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Kirim / Kredit</button>
+                            </div>
+
+                            <div id="cabinet-tx-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1 flex-1">
+                                <!-- JS orqali dinamik to'ldiriladi -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3-BO'LIM: TO'LOVLAR VA O'TKAZMALAR (PAYMENTS HUB)                     -->
+        <!-- ===================================================================== -->
+        <section id="view-payments" class="app-view hidden py-8 pb-20">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
+                <div>
+                    <span class="text-xs font-bold text-velo-emerald uppercase tracking-wider">Payments Hub</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">To‘lovlar, P2P o‘tkazmalar va Konvertatsiya</h2>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-8">
+                    
+                    <!-- Chap ustun (6 col): P2P O'tkazma + Valyuta Ayirboshlash -->
+                    <div class="lg:col-span-6 space-y-6">
+                        
+                        <!-- P2P O'tkazma Bloki -->
+                        <div class="glass rounded-3xl p-6 border border-velo-cyan/25 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-paper-plane text-velo-cyan"></i> Karta yoki telefon orqali o‘tkazma
+                                </h3>
+                                <span class="px-2.5 py-1 rounded-full bg-velo-emerald/15 text-velo-emerald text-xs font-bold">Komissiya 0%</span>
+                            </div>
+
+                            <!-- Saqlangan Kontaktlar -->
+                            <div>
+                                <span class="block text-xs text-slate-400 mb-2">Tezkor kontaktlar:</span>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button onclick="fillP2PContact('Jasur T.', '9860 1401 2233 4411', 'HUMO')" class="p-2.5 rounded-2xl bg-velo-obsidian/80 hover:border-velo-cyan border border-white/10 text-center transition-all">
+                                        <div class="w-9 h-9 mx-auto rounded-full bg-velo-cyan/20 text-velo-cyan font-bold flex items-center justify-center text-xs mb-1">JT</div>
+                                        <div class="text-xs font-semibold text-white truncate">Jasur</div>
+                                    </button>
+                                    <button onclick="fillP2PContact('Madina K.', '8600 4904 8812 9012', 'UZCARD')" class="p-2.5 rounded-2xl bg-velo-obsidian/80 hover:border-velo-cyan border border-white/10 text-center transition-all">
+                                        <div class="w-9 h-9 mx-auto rounded-full bg-velo-violet/20 text-velo-violet font-bold flex items-center justify-center text-xs mb-1">MK</div>
+                                        <div class="text-xs font-semibold text-white truncate">Madina</div>
+                                    </button>
+                                    <button onclick="fillP2PContact('Sardor R.', '4278 5500 1122 3344', 'VISA')" class="p-2.5 rounded-2xl bg-velo-obsidian/80 hover:border-velo-cyan border border-white/10 text-center transition-all">
+                                        <div class="w-9 h-9 mx-auto rounded-full bg-velo-emerald/20 text-velo-emerald font-bold flex items-center justify-center text-xs mb-1">SR</div>
+                                        <div class="text-xs font-semibold text-white truncate">Sardor</div>
+                                    </button>
+                                    <button onclick="fillP2PContact('Nilufar A.', '9860 0301 7788 9900', 'HUMO')" class="p-2.5 rounded-2xl bg-velo-obsidian/80 hover:border-velo-cyan border border-white/10 text-center transition-all">
+                                        <div class="w-9 h-9 mx-auto rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center text-xs mb-1">NA</div>
+                                        <div class="text-xs font-semibold text-white truncate">Nilufar</div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Qabul qiluvchi karta raqami</label>
+                                    <div class="relative">
+                                        <input type="text" id="hub-p2p-card" value="9860 1401 2233 4411" oninput="detectCardSystem(this.value)" maxlength="19" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-3 font-mono text-sm text-white focus:outline-none focus:border-velo-cyan">
+                                        <span id="hub-p2p-badge" class="absolute right-3 top-2.5 px-2.5 py-1 rounded-lg bg-velo-emerald/15 text-velo-emerald text-xs font-bold">HUMO • Jasur T.</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">O‘tkazma summasi (UZS)</label>
+                                    <input type="number" id="hub-p2p-amount" value="300000" min="1000" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-3 font-display font-bold text-lg text-white focus:outline-none focus:border-velo-cyan">
+                                </div>
+                                <button onclick="submitHubP2P()" class="w-full py-3.5 rounded-xl font-bold text-sm text-velo-obsidian bg-gradient-to-r from-velo-cyan to-velo-emerald hover:opacity-95 transition-all shadow-lg shadow-velo-cyan/20">
+                                    Pulni darhol o‘tkazish
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real Hisoblar O'rtasida Valyuta Ayirboshlash -->
+                        <div class="glass rounded-3xl p-6 border border-velo-violet/25 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-coins text-velo-violet"></i> Onlayn Konvertatsiya (Hisobdan hisobga)
+                                </h3>
+                                <span class="text-xs text-slate-400">1 USD = 12 850 UZS</span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="bg-velo-obsidian rounded-2xl p-3.5 border border-white/10">
+                                    <label class="block text-[11px] text-slate-400 mb-1">Yo‘nalish</label>
+                                    <select id="hub-fx-dir" onchange="previewHubFx()" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none">
+                                        <option value="UZS_TO_USD" class="bg-velo-navy">UZS → USD (Sotib olish)</option>
+                                        <option value="USD_TO_UZS" class="bg-velo-navy">USD → UZS (Sotish)</option>
+                                        <option value="UZS_TO_EUR" class="bg-velo-navy">UZS → EUR (Yevro olish)</option>
+                                    </select>
+                                </div>
+                                <div class="bg-velo-obsidian rounded-2xl p-3.5 border border-white/10">
+                                    <label class="block text-[11px] text-slate-400 mb-1">Summa</label>
+                                    <input type="number" id="hub-fx-amount" value="1285000" oninput="previewHubFx()" class="w-full bg-transparent font-mono font-bold text-base text-velo-cyan focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between bg-white/5 rounded-xl px-4 py-3 text-xs">
+                                <span class="text-slate-400">Hisobingizga tushadi:</span>
+                                <span id="hub-fx-preview" class="font-mono font-bold text-sm text-velo-emerald">+100.00 USD</span>
+                            </div>
+                            <button onclick="executeHubFx()" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-velo-violet hover:bg-velo-violet/90 transition-all">
+                                Valyutani ayirboshlash
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- O'ng ustun (6 col): Kommunal va Davlat Xizmatlari Katalogi -->
+                    <div class="lg:col-span-6">
+                        <div class="glass rounded-3xl p-6 border border-white/10 space-y-5">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-white">Kommunal va Davlat xizmatlari</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Xizmatni tanlang — hisob raqam kiritib bir soniyada kvitansiya bilan to‘lang.</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <button onclick="openServicePayModal('Elektr energiyasi (HET)', 'Hisob raqam (7-10 xonali)', '01293847', 3)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-amber-400/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-bolt"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">Elektr energiya</div>
+                                    <div class="text-[11px] text-velo-emerald mt-0.5">+3% keshbek</div>
+                                </button>
+
+                                <button onclick="openServicePayModal('Tabiiy gaz (Hududgaz)', 'Abonent kodi', '170455821', 3)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-velo-cyan/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-velo-cyan/15 text-velo-cyan flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-fire-flame-simple"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">Tabiiy gaz</div>
+                                    <div class="text-[11px] text-velo-emerald mt-0.5">+3% keshbek</div>
+                                </button>
+
+                                <button onclick="openServicePayModal('Ichimlik suvi (O‘zsuvta’minot)', 'Shaxsiy hisob raqam', '33019284', 2)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-blue-400/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-droplet"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">Ichimlik suvi</div>
+                                    <div class="text-[11px] text-velo-emerald mt-0.5">+2% keshbek</div>
+                                </button>
+
+                                <button onclick="openServicePayModal('Mobil aloqa (Beeline / Ucell / Uzmobile)', 'Telefon raqami', '+998 90 777 88 99', 4)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-velo-emerald/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-velo-emerald/15 text-velo-emerald flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-mobile-screen-button"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">Mobil aloqa</div>
+                                    <div class="text-[11px] text-velo-emerald mt-0.5">+4% keshbek</div>
+                                </button>
+
+                                <button onclick="openServicePayModal('Uy interneti (Uzonline / Turon)', 'Login yoki ID raqam', 'user_998120', 5)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-velo-violet/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-velo-violet/15 text-velo-violet flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-wifi"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">Internet TV</div>
+                                    <div class="text-[11px] text-velo-emerald mt-0.5">+5% keshbek</div>
+                                </button>
+
+                                <button onclick="openServicePayModal('DYHXX Jarimalar va Soliqlar', 'Qaror raqami yoki JSHSHIR', 'RR240918273', 1)" class="p-4 rounded-2xl bg-velo-obsidian/90 hover:border-rose-400/60 border border-white/10 text-left transition-all group">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-car-burst"></i>
+                                    </div>
+                                    <div class="font-bold text-sm text-white">DYHXX & Soliq</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Rasmiy kvitansiya</div>
+                                </button>
+                            </div>
+
+                            <!-- Tezkor To'lov Shablonlari -->
+                            <div class="pt-4 border-t border-white/10">
+                                <span class="block text-xs font-bold text-slate-300 mb-3">Saqlangan shablonlar (1 bosishda to‘lov):</span>
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white">Uy elektr energiyasi • 01293847</div>
+                                                <div class="text-[11px] text-slate-400">Tavsiya etilgan summa: 150 000 UZS</div>
+                                            </div>
+                                        </div>
+                                        <button onclick="quickTemplatePay('Elektr energiyasi (01293847)', 150000, 3)" class="px-3.5 py-2 rounded-xl bg-velo-cyan text-velo-obsidian font-bold text-xs hover:opacity-90">
+                                            To‘lash
+                                        </button>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-xl bg-velo-emerald/20 text-velo-emerald flex items-center justify-center"><i class="fa-solid fa-phone"></i></div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white">Shaxsiy raqam • +998 90 777 88 99</div>
+                                                <div class="text-[11px] text-slate-400">Oylik tarif: 65 000 UZS</div>
+                                            </div>
+                                        </div>
+                                        <button onclick="quickTemplatePay('Mobil aloqa (+998 90 777 88 99)', 65000, 4)" class="px-3.5 py-2 rounded-xl bg-velo-emerald text-velo-obsidian font-bold text-xs hover:opacity-90">
+                                            To‘lash
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4-BO'LIM: KREDIT VA MUDDATLI TO'LOV (VELONASIYA & MIKROQARZ)           -->
+        <!-- ===================================================================== -->
+        <section id="view-credit" class="app-view hidden py-8 pb-20">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
+                <div>
+                    <span class="text-xs font-bold text-velo-violet uppercase tracking-wider">VeloCredit & VeloNasiya</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">2 daqiqada onlayn mikroqarz va muddatli to‘lov</h2>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-8">
+                    <!-- Kredit Kalkulyatori & Skoring -->
+                    <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 border border-velo-violet/30 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-xl text-white">Onlayn Mikroqarz Kalkulyatori</h3>
+                            <span class="px-3 py-1 rounded-full bg-velo-violet/20 text-violet-300 text-xs font-bold">Yillik 23.9% dan</span>
+                        </div>
+
+                        <!-- Summa Slayderi -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-300">Kredit summasi</span>
+                                <span id="loan-amount-val" class="font-display font-extrabold text-xl text-velo-cyan">15 000 000 UZS</span>
+                            </div>
+                            <input type="range" id="loan-amount-slider" min="1000000" max="100000000" step="1000000" value="15000000" oninput="calculateLoan()" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>1 mln so‘m</span>
+                                <span>50 mln so‘m</span>
+                                <span>100 mln so‘m</span>
+                            </div>
+                        </div>
+
+                        <!-- Muddat Slayderi -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-300">Kredit muddati</span>
+                                <span id="loan-months-val" class="font-display font-extrabold text-xl text-velo-emerald">12 oy</span>
+                            </div>
+                            <input type="range" id="loan-months-slider" min="3" max="36" step="3" value="12" oninput="calculateLoan()" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>3 oy</span>
+                                <span>18 oy</span>
+                                <span>36 oy</span>
+                            </div>
+                        </div>
+
+                        <!-- Natija Kartochkalari -->
+                        <div class="grid sm:grid-cols-3 gap-4 bg-velo-obsidian/90 rounded-2xl p-4 border border-white/10">
+                            <div>
+                                <span class="text-xs text-slate-400">Oylik to‘lov (annuitet)</span>
+                                <div id="loan-monthly-pay" class="font-display font-extrabold text-lg text-white mt-1">1 417 500 UZS</div>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400">Yillik stavka</span>
+                                <div class="font-display font-extrabold text-lg text-velo-cyan mt-1">23.9%</div>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400">Tasdiqlash vaqti</span>
+                                <div class="font-display font-extrabold text-lg text-velo-emerald mt-1">~90 soniya</div>
+                            </div>
+                        </div>
+
+                        <button onclick="applyOnlineLoan()" id="loan-apply-btn" class="w-full py-4 rounded-2xl font-display font-extrabold text-sm text-velo-obsidian bg-gradient-to-r from-velo-cyan via-velo-emerald to-velo-violet hover:opacity-95 transition-all shadow-xl">
+                            Onlayn skoringdan o‘tish va balansga tushirish
+                        </button>
+                    </div>
+
+                    <!-- O'ng ustun: VeloNasiya Limiti & Faol Kreditlar -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="glass rounded-3xl p-6 border border-velo-emerald/30 bg-gradient-to-br from-velo-surface to-velo-obsidian">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-velo-emerald/20 text-velo-emerald text-xs font-bold">VeloNasiya 0-0-12</span>
+                                <i class="fa-solid fa-bag-shopping text-velo-emerald text-xl"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white">Muddatli to‘lov limiti</h3>
+                            <p class="text-xs text-slate-400 mt-1">Boshlang‘ich to‘lovsiz 12 oygacha hamkor do‘konlarda xarid qiling.</p>
+                            
+                            <div class="my-5 p-4 rounded-2xl bg-black/40 border border-white/10">
+                                <div class="text-xs text-slate-400">Siz uchun tasdiqlangan limit:</div>
+                                <div id="nasiya-limit-val" class="font-display font-extrabold text-2xl text-velo-emerald mt-1">25 000 000 UZS</div>
+                            </div>
+
+                            <button onclick="activateNasiya()" class="w-full py-3 rounded-xl bg-velo-emerald text-velo-obsidian font-bold text-xs hover:opacity-90 transition-all">
+                                VeloNasiya QR-kodini faollashtirish
+                            </button>
+                        </div>
+
+                        <!-- Faol Kreditlar Ro'yxati -->
+                        <div class="glass rounded-3xl p-6 border border-white/10">
+                            <h4 class="font-display font-bold text-base text-white mb-3">Mening faol kreditlarim</h4>
+                            <div id="active-loans-list" class="space-y-3 text-xs text-slate-400">
+                                <div class="p-4 rounded-2xl bg-velo-obsidian/70 border border-white/5 text-center">
+                                    Hozircha faol kreditlaringiz yo‘q. Yuqoridagi kalkulyator orqali bir soniyada rasmiylashtirishingiz mumkin.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5-BO'LIM: OMONATLAR VA MOLIYAVIY TAHLIL (VELOINVEST)                   -->
+        <!-- ===================================================================== -->
+        <section id="view-invest" class="app-view hidden py-8 pb-20">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
+                <div>
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">VeloInvest & Analytics</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Yuqori daromadli omonatlar va xarajatlar tahlili</h2>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-8">
+                    <!-- Omonat Kalkulyatori va Ochish -->
+                    <div class="lg:col-span-6 glass rounded-3xl p-6 sm:p-8 border border-amber-400/25 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-xl text-white">«Velo Maksimal» Omonati</h3>
+                            <span class="px-3 py-1 rounded-full bg-velo-emerald/20 text-velo-emerald text-xs font-bold">24% yillik (UZS)</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="setDepositType('UZS', 24)" id="dep-type-uzs" class="p-3.5 rounded-2xl border-2 border-velo-cyan bg-velo-cyan/10 text-left">
+                                <div class="font-bold text-sm text-white">Milliy valyuta (UZS)</div>
+                                <div class="text-xs text-velo-cyan font-bold mt-0.5">Yillik 24% • Har oy to‘lov</div>
+                            </button>
+                            <button onclick="setDepositType('USD', 6)" id="dep-type-usd" class="p-3.5 rounded-2xl border border-white/10 bg-velo-obsidian text-left">
+                                <div class="font-bold text-sm text-white">AQSH dollari (USD)</div>
+                                <div class="text-xs text-velo-emerald font-bold mt-0.5">Yillik 6% • Kafolatlangan</div>
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-300">Omonat summasi</span>
+                                <span id="dep-amount-label" class="font-mono font-bold text-lg text-white">5 000 000 UZS</span>
+                            </div>
+                            <input type="range" id="dep-amount-slider" min="500000" max="50000000" step="500000" value="5000000" oninput="calcDeposit()" class="w-full">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-300">Saqlash muddati</span>
+                                <span id="dep-months-label" class="font-mono font-bold text-lg text-velo-cyan">12 oy</span>
+                            </div>
+                            <input type="range" id="dep-months-slider" min="3" max="24" step="3" value="12" oninput="calcDeposit()" class="w-full">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 bg-velo-obsidian/90 rounded-2xl p-4 border border-white/10">
+                            <div>
+                                <span class="text-xs text-slate-400">Sof foiz daromadingiz</span>
+                                <div id="dep-profit-val" class="font-display font-extrabold text-xl text-velo-emerald mt-1">+1 200 000 UZS</div>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400">Muddat oxirida jami</span>
+                                <div id="dep-total-val" class="font-display font-extrabold text-xl text-white mt-1">6 200 000 UZS</div>
+                            </div>
+                        </div>
+
+                        <button onclick="openDepositAccount()" class="w-full py-3.5 rounded-2xl font-bold text-sm text-velo-obsidian bg-gradient-to-r from-amber-400 to-velo-emerald hover:opacity-95 transition-all">
+                            Omonatni hisobdan ochish
+                        </button>
+                    </div>
+
+                    <!-- O'ng ustun: Jonli Xarajatlar Tahlili (Chart.js) -->
+                    <div class="lg:col-span-6 glass rounded-3xl p-6 sm:p-8 border border-white/10 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-display font-bold text-xl text-white">Oylik xarajatlar tahlili</h3>
+                                    <p class="text-xs text-slate-400">Barcha amaliyotlaringiz bo‘yicha jonli statistika</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-slate-300">Dekabr 2026</span>
+                            </div>
+
+                            <div class="h-64 relative flex items-center justify-center">
+                                <canvas id="spendingChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-white/10 grid grid-cols-3 gap-3 text-center">
+                            <div class="bg-velo-obsidian/80 rounded-xl p-3">
+                                <div class="text-[11px] text-slate-400">Jami chiqimlar</div>
+                                <div id="analytics-total-spent" class="font-mono font-bold text-sm text-white mt-0.5">4 820 000 UZS</div>
+                            </div>
+                            <div class="bg-velo-obsidian/80 rounded-xl p-3">
+                                <div class="text-[11px] text-slate-400">Yig‘ilgan keshbek</div>
+                                <div id="analytics-cashback" class="font-mono font-bold text-sm text-velo-emerald mt-0.5">+128 500 UZS</div>
+                            </div>
+                            <div class="bg-velo-obsidian/80 rounded-xl p-3">
+                                <div class="text-[11px] text-slate-400">Faol omonatlar</div>
+                                <div id="analytics-deposits-count" class="font-mono font-bold text-sm text-velo-cyan mt-0.5">0 ta</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6-BO'LIM: VELOBUSINESS (TADBIRKORLAR VA QR-TO'LOV GENERATORI)         -->
+        <!-- ===================================================================== -->
+        <section id="view-business" class="app-view hidden py-8 pb-20">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
+                <div>
+                    <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">VeloBusiness & Acquiring</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Tadbirkorlar uchun tezkor QR-ekvayring va B2B</h2>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-8">
+                    <!-- Jonli QR-to'lov Generatori -->
+                    <div class="lg:col-span-6 glass rounded-3xl p-6 sm:p-8 border border-blue-400/25 space-y-5">
+                        <h3 class="font-display font-bold text-xl text-white">Jonli VeloQR Chek Generatori</h3>
+                        <p class="text-xs text-slate-400">Do‘kon yoki xizmat nomini va summani kiriting — mijoz skanerlashi uchun tayyor QR-kod yarating.</p>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Savdo nuqtasi nomi</label>
+                                <input type="text" id="qr-biz-name" value="Velo Coffee Toshkent" oninput="generateLiveQR()" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-velo-cyan">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">To‘lov summasi (UZS)</label>
+                                <input type="number" id="qr-biz-amount" value="85000" oninput="generateLiveQR()" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-velo-cyan focus:outline-none focus:border-velo-cyan">
+                            </div>
+                        </div>
+
+                        <div class="bg-velo-obsidian/90 rounded-2xl p-6 border border-white/10 flex flex-col sm:flex-row items-center gap-6">
+                            <!-- Dinamik SVG QR Kod -->
+                            <div class="w-40 h-40 bg-white p-3 rounded-2xl shrink-0 shadow-xl" id="dynamic-qr-box">
+                                <!-- JS orqali generatsiya qilinadi -->
+                            </div>
+                            <div class="space-y-2 text-center sm:text-left">
+                                <span class="px-2.5 py-1 rounded bg-velo-emerald/20 text-velo-emerald text-[11px] font-bold">Ekvayring komissiyasi: 0.4%</span>
+                                <h4 id="qr-preview-title" class="font-display font-bold text-lg text-white">Velo Coffee Toshkent</h4>
+                                <p id="qr-preview-amount" class="font-mono font-extrabold text-2xl text-velo-cyan">85 000 UZS</p>
+                                <button onclick="simulateQRClientPay()" class="mt-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+                                    <i class="fa-solid fa-check-double text-velo-emerald mr-1"></i> Mijoz to‘lovini simulyatsiya qilish
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Biznes B2B Afzalliklari va Hisob-raqam -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs text-slate-400">Korporativ hisob raqam (20208...)</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-0.5">«VELO TECH SOLUTIONS» MCHJ</h3>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-velo-emerald/15 text-velo-emerald text-xs font-bold">Faol</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-velo-obsidian border border-white/10 flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs text-slate-400">Biznes hisob qoldig‘i</div>
+                                    <div id="biz-account-balance" class="font-display font-extrabold text-2xl text-white mt-0.5">42 600 000 UZS</div>
+                                </div>
+                                <div class="text-right text-xs text-slate-400">
+                                    <div>MFO: <strong class="text-white">01194</strong></div>
+                                    <div>STIR: <strong class="text-white">309 841 220</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                                    <i class="fa-solid fa-clock-rotate-left text-velo-cyan text-lg mb-2"></i>
+                                    <div class="font-bold text-white text-sm">24/7 To‘lov topshiriqnomalari</div>
+                                    <p class="text-slate-400 mt-1">Dam olish kunlarisiz hamkorlarga oniy pul o‘tkazmalari.</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                                    <i class="fa-solid fa-file-invoice-dollar text-velo-emerald text-lg mb-2"></i>
+                                    <div class="font-bold text-white text-sm">1C va Soliq integratsiyasi</div>
+                                    <p class="text-slate-400 mt-1">Barcha hisobotlar va onlayn-kassa cheklari avtomatik shakllanadi.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-strong border-t border-white/10 py-10 mt-auto">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="font-display font-extrabold text-xl text-white">Velo<span class="text-velo-cyan">Pay</span></span>
+                <span class="text-xs text-slate-400">© 2026 «VeloPay Digital Bank» AJ. Barcha huquqlar himoyalangan.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-6 text-xs text-slate-400">
+                <span>Aloqa markazi: <strong class="text-white">1290</strong></span>
+                <span>O‘zbekiston Respublikasi MB litsenziyasi №94</span>
+                <span class="text-velo-emerald"><i class="fa-solid fa-shield-halved mr-1"></i> PCI DSS 4.0 Certified</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALLAR (YANGI KARTA, XIZMAT TO'LOVI, CHEK KVITANSIYA, PIN-KOD)      -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. Yangi Karta Ochish Modali -->
+    <div id="modal-new-card" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-6 sm:p-7 border border-velo-cyan/30 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-extrabold text-xl text-white">Yangi karta rasmiylashtirish</h3>
+                <button onclick="closeModal('modal-new-card')" class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-slate-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5">To‘lov tizimi</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="selectNewCardSys('VISA')" class="new-card-sys p-3 rounded-xl border-2 border-velo-cyan bg-velo-cyan/10 text-xs font-bold text-white">VISA Virtual (USD/UZS)</button>
+                        <button type="button" onclick="selectNewCardSys('MASTERCARD')" class="new-card-sys p-3 rounded-xl border border-white/10 bg-velo-obsidian text-xs font-bold text-white">Mastercard World</button>
+                        <button type="button" onclick="selectNewCardSys('HUMO')" class="new-card-sys p-3 rounded-xl border border-white/10 bg-velo-obsidian text-xs font-bold text-white">HUMO Milliy</button>
+                        <button type="button" onclick="selectNewCardSys('UZCARD')" class="new-card-sys p-3 rounded-xl border border-white/10 bg-velo-obsidian text-xs font-bold text-white">UZCARD Duo</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1.5">Karta dizayni</label>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="selectNewCardTheme('cyan')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 ring-2 ring-white"></button>
+                        <button type="button" onclick="selectNewCardTheme('emerald')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-800"></button>
+                        <button type="button" onclick="selectNewCardTheme('violet')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-900"></button>
+                        <button type="button" onclick="selectNewCardTheme('metal')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-black border border-amber-400/50"></button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="createNewCard()" class="w-full py-3.5 rounded-xl font-bold text-sm text-velo-obsidian bg-gradient-to-r from-velo-cyan to-velo-emerald">
+                Kartani 1 soniyada ochish (Bepul)
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Xizmat To'lovi Modali -->
+    <div id="modal-service-pay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-strong max-w-md w-full rounded-3xl p-6 sm:p-7 border border-velo-emerald/30 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 id="srv-modal-title" class="font-display font-extrabold text-lg text-white">Xizmat to‘lovi</h3>
+                <button onclick="closeModal('modal-service-pay')" class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-slate-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label id="srv-modal-label" class="block text-xs text-slate-300 mb-1">Hisob raqam</label>
+                    <input type="text" id="srv-modal-account" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">To‘lov summasi (UZS)</label>
+                    <input type="number" id="srv-modal-amount" value="100000" min="1000" class="w-full bg-velo-obsidian border border-white/15 rounded-xl px-4 py-3 text-lg font-display font-bold text-velo-emerald">
+                </div>
+            </div>
+            <button onclick="confirmServicePayment()" class="w-full py-3.5 rounded-xl font-bold text-sm text-velo-obsidian bg-gradient-to-r from-velo-cyan to-velo-emerald">
+                Tasdiqlash va to‘lash
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Elektron Chek (Kvitansiya) Modali -->
+    <div id="modal-receipt" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 max-w-sm w-full rounded-3xl p-6 border border-white/15 space-y-4 relative shadow-2xl">
+            <div class="text-center border-b border-dashed border-white/20 pb-4">
+                <div class="w-12 h-12 mx-auto rounded-full bg-velo-emerald/20 text-velo-emerald flex items-center justify-center text-xl mb-2">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div class="font-display font-extrabold text-lg text-white">VeloPay Elektron Chek</div>
+                <div id="rec-date" class="text-xs text-slate-400 mt-0.5">12.12.2026 • 15:06</div>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-slate-400">Amaliyot:</span><strong id="rec-title" class="text-white text-right">P2P o‘tkazma</strong></div>
+                <div class="flex justify-between"><span class="text-slate-400">Tafsilot:</span><span id="rec-sub" class="text-slate-200 text-right">HUMO ••4411</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Tranzaksiya ID:</span><span id="rec-id" class="font-mono text-velo-cyan">#VP-984120</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Holati:</span><span class="text-velo-emerald font-bold">Muvaffaqiyatli</span></div>
+            </div>
+            <div class="pt-3 border-t border-dashed border-white/20 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Jami summa:</span>
+                <span id="rec-amount" class="font-display font-extrabold text-xl text-white">300 000 UZS</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="copyReceiptText()" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">
+                    <i class="fa-regular fa-copy mr-1"></i> Nusxalash
+                </button>
+                <button onclick="closeModal('modal-receipt')" class="py-2.5 rounded-xl bg-velo-cyan text-velo-obsidian text-xs font-bold">
+                    Yopish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- YAGONA STATE VA INTERAKTIV LOGIKA (JAVASCRIPT)                        -->
+    <!-- ===================================================================== -->
+    <script>
+        // Valyuta kurslari
+        const RATES = {
+            USD_UZS: 12850,
+            EUR_UZS: 13920,
+            RUB_UZS: 138.5
+        };
+
+        // Yagona ilova holati (State)
+        const defaultState = {
+            uzsBalance: 18450000,
+            usdBalance: 1240.00,
+            eurBalance: 420.00,
+            cashbackBalance: 128500,
+            bizBalance: 42600000,
+            activeCardIdx: 0,
+            isCardFlipped: false,
+            txFilter: 'all',
+            cards: [
+                {
+                    id: 'c1',
+                    name: 'VeloPay Black Metal',
+                    system: 'MASTERCARD',
+                    number: '5300 8412 9901 9012',
+                    expiry: '11/30',
+                    cvv: '842',
+                    theme: 'metal',
+                    frozen: false,
+                    limit: 15000000
+                },
+                {
+                    id: 'c2',
+                    name: 'VeloPay Cyan Virtual',
+                    system: 'VISA',
+                    number: '4278 5500 3419 1904',
+                    expiry: '08/29',
+                    cvv: '319',
+                    theme: 'cyan',
+                    frozen: false,
+                    limit: 10000000
+                },
+                {
+                    id: 'c3',
+                    name: 'Humo Milliy Karta',
+                    system: 'HUMO',
+                    number: '9860 1201 7745 8842',
+                    expiry: '05/28',
+                    cvv: '000',
+                    theme: 'emerald',
+                    frozen: false,
+                    limit: 20000000
+                }
+            ],
+            transactions: [
+                { id: 'VP-88412', title: 'Korzinka Supermarket', sub: 'Karta ••9012 • +3% keshbek', amount: -340000, currency: 'UZS', cat: 'market', time: 'Bugun, 14:15' },
+                { id: 'VP-88409', title: 'Oylik ish haqi tushumi', sub: 'Humo ••8842', amount: 12500000, currency: 'UZS', cat: 'income', time: 'Kecha, 18:30' },
+                { id: 'VP-88395', title: 'Elektr energiyasi (HET)', sub: 'Hisob: 01293847', amount: -180000, currency: 'UZS', cat: 'utility', time: '10 Dek, 11:20' },
+                { id: 'VP-88381', title: 'P2P o‘tkazma: Madina K.', sub: 'UZCARD ••9012 • 0% komissiya', amount: -500000, currency: 'UZS', cat: 'transfer', time: '09 Dek, 20:05' },
+                { id: 'VP-88360', title: 'Uzum Market buyurtma', sub: 'Karta ••1904 • +5% keshbek', amount: -620000, currency: 'UZS', cat: 'market', time: '08 Dek, 16:40' }
+            ],
+            loans: [],
+            deposits: [],
+            spendingByCat: {
+                'Oziq-ovqat': 1650000,
+                'Xaridlar': 1420000,
+                'O‘tkazmalar': 950000,
+                'Kommunal': 480000,
+                'Transport': 320000
+            }
+        };
+
+        let state = JSON.parse(localStorage.getItem('velopay_superapp_v1')) || JSON.parse(JSON.stringify(defaultState));
+
+        function saveState() {
+            localStorage.setItem('velopay_superapp_v1', JSON.stringify(state));
+        }
+
+        function formatNum(num, decimals = 0) {
+            return Number(num).toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+
+        // Toast xabarnoma
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const borders = {
+                success: 'border-velo-emerald/60',
+                error: 'border-rose-500/60',
+                info: 'border-velo-cyan/60'
+            };
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-velo-emerald text-lg"></i>',
+                error: '<i class="fa-solid fa-triangle-exclamation text-rose-400 text-lg"></i>',
+                info: '<i class="fa-solid fa-circle-info text-velo-cyan text-lg"></i>'
+            };
+            el.className = `pointer-events-auto glass-strong border ${borders[type]} rounded-2xl p-4 shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+            el.innerHTML = `${icons[type]}<span class="text-xs sm:text-sm font-medium text-white">${msg}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        // Asosiy bo'limlar o'rtasida almashish
+        function switchMainView(viewName) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.view === viewName) {
+                    btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-velo-cyan to-velo-emerald text-velo-obsidian shadow-md';
+                } else {
+                    btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (viewName === 'invest') renderSpendingChart();
+            if (viewName === 'business') generateLiveQR();
+            syncAllUI();
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('mobile-nav-drawer').classList.toggle('hidden');
+        }
+
+        // Barcha UI elementlarini yagona state bilan sinxronlash
+        function syncAllUI() {
+            const uzsFormatted = formatNum(state.uzsBalance) + ' UZS';
+            document.getElementById('header-uzs-balance').textContent = uzsFormatted;
+            document.getElementById('landing-hero-balance').textContent = uzsFormatted;
+            document.getElementById('cab-bal-uzs').textContent = formatNum(state.uzsBalance);
+            document.getElementById('cab-bal-usd').textContent = '$' + formatNum(state.usdBalance, 2);
+            document.getElementById('cab-usd-in-uzs').textContent = formatNum(state.usdBalance * RATES.USD_UZS);
+            document.getElementById('cab-bal-eur').textContent = '€' + formatNum(state.eurBalance, 2);
+            document.getElementById('cab-eur-in-uzs').textContent = formatNum(state.eurBalance * RATES.EUR_UZS);
+            document.getElementById('cab-bal-cashback').textContent = formatNum(state.cashbackBalance) + ' UZS';
+            document.getElementById('biz-account-balance').textContent = formatNum(state.bizBalance) + ' UZS';
+
+            document.getElementById('analytics-cashback').textContent = '+' + formatNum(state.cashbackBalance) + ' UZS';
+            document.getElementById('analytics-deposits-count').textContent = state.deposits.length + ' ta';
+
+            renderActiveCard();
+            renderTransactions();
+            renderLoansList();
+        }
+
+        // =====================================================================
+        // LANDING: VALYUTA KONVERTER & FAQ
+        // =====================================================================
+        function calcLandingCurrency() {
+            const from = document.getElementById('landing-conv-from').value;
+            const to = document.getElementById('landing-conv-to').value;
+            const amt = parseFloat(document.getElementById('landing-conv-amount').value) || 0;
+
+            const toUzs = { UZS: 1, USD: RATES.USD_UZS, EUR: RATES.EUR_UZS, RUB: RATES.RUB_UZS };
+            const uzsVal = amt * toUzs[from];
+            const res = uzsVal / toUzs[to];
+
+            document.getElementById('landing-conv-result').textContent = to === 'UZS' ? formatNum(res) : formatNum(res, 2);
+        }
+
+        function swapLandingCurrency() {
+            const f = document.getElementById('landing-conv-from');
+            const t = document.getElementById('landing-conv-to');
+            const temp = f.value;
+            f.value = t.value;
+            t.value = temp;
+            calcLandingCurrency();
+        }
+
+        function toggleFaq(btn) {
+            const ans = btn.nextElementSibling;
+            const icon = btn.querySelector('i');
+            ans.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // =====================================================================
+        // VELOBANK KABINET: KARTALAR VA TRANZAKSIYALAR
+        // =====================================================================
+        function renderActiveCard() {
+            const container = document.getElementById('active-card-container');
+            document.getElementById('cab-cards-count').textContent = state.cards.length;
+            const card = state.cards[state.activeCardIdx] || state.cards[0];
+
+            const themes = {
+                metal: 'from-[#17203F] via-[#0B1024] to-[#050814] border-amber-400/40',
+                cyan: 'from-cyan-600/40 via-blue-900/60 to-velo-obsidian border-velo-cyan/50',
+                emerald: 'from-emerald-600/40 via-teal-900/60 to-velo-obsidian border-velo-emerald/50',
+                violet: 'from-violet-600/40 via-indigo-900/60 to-velo-obsidian border-velo-violet/50'
+            };
+
+            const maskedNum = card.number.slice(0, 4) + ' •••• •••• ' + card.number.slice(-4);
+            const frozenOverlay = card.frozen ? `<div class="absolute inset-0 bg-blue-950/80 backdrop-blur-xs flex items-center justify-center z-20 rounded-3xl"><span class="px-4 py-2 rounded-xl bg-blue-500/20 border border-blue-400 text-blue-200 font-bold text-xs"><i class="fa-solid fa-snowflake mr-1.5"></i> KARTA MUZLATILGAN</span></div>` : '';
+
+            container.innerHTML = `
+                <div class="flip-card-inner relative w-full h-full ${state.isCardFlipped ? 'is-flipped' : ''}">
+                    <!-- Old tomon -->
+                    <div class="flip-card-front absolute inset-0 rounded-3xl p-6 bg-gradient-to-br ${themes[card.theme] || themes.metal} border shadow-2xl flex flex-col justify-between overflow-hidden">
+                        ${frozenOverlay}
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-extrabold text-base text-white">${card.name}</span>
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-velo-cyan">${card.system}</span>
+                        </div>
+                        <div class="my-auto">
+                            <div class="w-9 h-6 rounded bg-gradient-to-tr from-amber-300 to-yellow-100 opacity-85 mb-2"></div>
+                            <div class="font-mono text-base sm:text-lg tracking-widest text-white">${maskedNum}</div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-300">
+                            <span>SARDORBEK ALIMOV</span>
+                            <span class="font-mono">${card.expiry}</span>
+                        </div>
+                    </div>
+
+                    <!-- Orqa tomon (To'liq raqam va CVV) -->
+                    <div class="flip-card-back absolute inset-0 rounded-3xl p-6 bg-slate-900 border border-velo-cyan/40 shadow-2xl flex flex-col justify-between">
+                        <div class="w-full h-8 bg-black/80 -mx-6 px-6 flex items-center justify-end">
+                            <span class="text-[10px] text-slate-400">VeloPay Security</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="text-[11px] text-slate-400">To‘liq karta raqami:</div>
+                            <div class="font-mono font-bold text-base text-velo-cyan">${card.number}</div>
+                        </div>
+                        <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Amal qilish muddati</span>
+                                <span class="font-mono font-bold text-sm text-white">${card.expiry}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">CVV / CVC</span>
+                                <span class="font-mono font-bold text-sm text-velo-emerald">${card.cvv}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('freeze-btn-text').textContent = card.frozen ? 'Faollashtirish' : 'Muzlatish';
+            document.getElementById('card-limit-slider').value = card.limit;
+            document.getElementById('card-limit-display').textContent = formatNum(card.limit) + ' UZS';
+        }
+
+        function flipActiveCard() {
+            state.isCardFlipped = !state.isCardFlipped;
+            renderActiveCard();
+        }
+
+        function prevCard() {
+            state.isCardFlipped = false;
+            state.activeCardIdx = (state.activeCardIdx - 1 + state.cards.length) % state.cards.length;
+            renderActiveCard();
+        }
+
+        function nextCard() {
+            state.isCardFlipped = false;
+            state.activeCardIdx = (state.activeCardIdx + 1) % state.cards.length;
+            renderActiveCard();
+        }
+
+        function copyActiveCardNum() {
+            const card = state.cards[state.activeCardIdx];
+            copyTextSafe(card.number);
+            showToast('Karta raqami nusxalandi: ' + card.number, 'info');
+        }
+
+        function toggleFreezeActiveCard() {
+            const card = state.cards[state.activeCardIdx];
+            card.frozen = !card.frozen;
+            saveState();
+            renderActiveCard();
+            showToast(card.frozen ? `${card.name} vaqtincha muzlatildi.` : `${card.name} qayta faollashtirildi!`, card.frozen ? 'info' : 'success');
+        }
+
+        function updateCardLimit(val) {
+            const card = state.cards[state.activeCardIdx];
+            card.limit = Number(val);
+            document.getElementById('card-limit-display').textContent = formatNum(val) + ' UZS';
+            saveState();
+        }
+
+        function openPinModal() {
+            const card = state.cards[state.activeCardIdx];
+            const newPin = Math.floor(1000 + Math.random() * 9000);
+            showToast(`${card.name} uchun yangi PIN-kod (${newPin}) SMS orqali yuborildi!`, 'success');
+        }
+
+        // Yangi karta ochish modali
+        let newCardConfig = { system: 'VISA', theme: 'cyan' };
+        function openNewCardModal() {
+            document.getElementById('modal-new-card').classList.remove('hidden');
+            document.getElementById('modal-new-card').classList.add('flex');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+        function selectNewCardSys(sys) {
+            newCardConfig.system = sys;
+            document.querySelectorAll('.new-card-sys').forEach(b => {
+                b.classList.remove('border-2', 'border-velo-cyan', 'bg-velo-cyan/10');
+                b.classList.add('border', 'border-white/10', 'bg-velo-obsidian');
+            });
+            event.currentTarget.classList.remove('border', 'border-white/10', 'bg-velo-obsidian');
+            event.currentTarget.classList.add('border-2', 'border-velo-cyan', 'bg-velo-cyan/10');
+        }
+        function selectNewCardTheme(theme) {
+            newCardConfig.theme = theme;
+            showToast('Karta dizayni tanlandi: ' + theme.toUpperCase(), 'info');
+        }
+        function createNewCard() {
+            const prefixes = { VISA: '4278', MASTERCARD: '5300', HUMO: '9860', UZCARD: '8600' };
+            const p = prefixes[newCardConfig.system];
+            const r1 = Math.floor(1000 + Math.random() * 9000);
+            const r2 = Math.floor(1000 + Math.random() * 9000);
+            const r3 = Math.floor(1000 + Math.random() * 9000);
+            const cardObj = {
+                id: 'c' + Date.now(),
+                name: `VeloPay ${newCardConfig.system}`,
+                system: newCardConfig.system,
+                number: `${p} ${r1} ${r2} ${r3}`,
+                expiry: '12/30',
+                cvv: String(Math.floor(100 + Math.random() * 899)),
+                theme: newCardConfig.theme,
+                frozen: false,
+                limit: 10000000
+            };
+            state.cards.push(cardObj);
+            state.activeCardIdx = state.cards.length - 1;
+            saveState();
+            closeModal('modal-new-card');
+            switchMainView('cabinet');
+            showToast(`Yangi ${cardObj.name} kartangiz muvaffaqiyatli ochildi!`, 'success');
+        }
+
+        // Tranzaksiyalar ro'yxati va Chek
+        function setTxFilter(filter) {
+            state.txFilter = filter;
+            document.querySelectorAll('.tx-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-velo-cyan text-velo-obsidian';
+                } else {
+                    btn.className = 'tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10';
+                }
+            });
+            renderTransactions();
+        }
+
+        function renderTransactions() {
+            const list = document.getElementById('cabinet-tx-list');
+            const query = (document.getElementById('tx-search')?.value || '').toLowerCase();
+            
+            const filtered = state.transactions.filter(tx => {
+                const matchCat = state.txFilter === 'all' || tx.cat === state.txFilter;
+                const matchText = tx.title.toLowerCase().includes(query) || tx.sub.toLowerCase().includes(query);
+                return matchCat && matchText;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Mos amaliyotlar topilmadi.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(tx => {
+                const isPos = tx.amount > 0;
+                const iconMap = {
+                    market: 'fa-bag-shopping text-amber-400 bg-amber-500/15',
+                    income: 'fa-arrow-down text-velo-emerald bg-velo-emerald/15',
+                    utility: 'fa-bolt text-velo-cyan bg-velo-cyan/15',
+                    transfer: 'fa-paper-plane text-velo-violet bg-velo-violet/15'
+                };
+                const ic = iconMap[tx.cat] || iconMap.transfer;
+                return `
+                    <div onclick="openReceiptModal('${tx.id}')" class="cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-velo-obsidian/80 hover:bg-white/10 border border-white/5 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center ${ic}">
+                                <i class="fa-solid ${ic.split(' ')[0]}"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-white">${tx.title}</div>
+                                <div class="text-[11px] text-slate-400">${tx.sub} • ${tx.time}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono font-bold text-xs sm:text-sm ${isPos ? 'text-velo-emerald' : 'text-white'}">
+                                ${isPos ? '+' : ''}${formatNum(tx.amount)} ${tx.currency}
+                            </div>
+                            <span class="text-[10px] text-velo-cyan hover:underline">Chek →</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReceiptModal(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            document.getElementById('rec-title').textContent = tx.title;
+            document.getElementById('rec-sub').textContent = tx.sub;
+            document.getElementById('rec-id').textContent = '#' + tx.id;
+            document.getElementById('rec-date').textContent = tx.time;
+            document.getElementById('rec-amount').textContent = `${formatNum(Math.abs(tx.amount))} ${tx.currency}`;
+            document.getElementById('modal-receipt').classList.remove('hidden');
+            document.getElementById('modal-receipt').classList.add('flex');
+        }
+
+        function copyReceiptText() {
+            const title = document.getElementById('rec-title').textContent;
+            const amt = document.getElementById('rec-amount').textContent;
+            const id = document.getElementById('rec-id').textContent;
+            copyTextSafe(`VeloPay Chek ${id}: ${title} — ${amt}`);
+            showToast('Elektron chek ma’lumotlari nusxalandi!', 'success');
+        }
+
+        function claimAllCashback() {
+            if (state.cashbackBalance <= 0) {
+                showToast('O‘tkazish uchun keshbek mavjud emas.', 'info');
+                return;
+            }
+            const amt = state.cashbackBalance;
+            state.uzsBalance += amt;
+            state.cashbackBalance = 0;
+            state.transactions.unshift({
+                id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                title: 'Keshbek asosiy hisobga o‘tkazildi',
+                sub: 'VeloPay Bonus dasturi',
+                amount: amt,
+                currency: 'UZS',
+                cat: 'income',
+                time: 'Hozirgina'
+            });
+            saveState();
+            syncAllUI();
+            showToast(`${formatNum(amt)} UZS keshbek asosiy balansga qo‘shildi!`, 'success');
+        }
+
+        // =====================================================================
+        // PAYMENTS HUB: P2P, KONVERTATSIYA, KOMMUNAL TO'LOVLAR
+        // =====================================================================
+        function fillP2PContact(name, card, sys) {
+            document.getElementById('hub-p2p-card').value = card;
+            document.getElementById('hub-p2p-badge').textContent = `${sys} • ${name}`;
+        }
+
+        function detectCardSystem(val) {
+            const clean = val.replace(/\s+/g, '');
+            const badge = document.getElementById('hub-p2p-badge');
+            if (clean.startsWith('9860')) badge.textContent = 'HUMO • Aniqlangan';
+            else if (clean.startsWith('8600') || clean.startsWith('5614')) badge.textContent = 'UZCARD • Aniqlangan';
+            else if (clean.startsWith('4')) badge.textContent = 'VISA • Aniqlangan';
+            else if (clean.startsWith('5')) badge.textContent = 'MASTERCARD • Aniqlangan';
+            else badge.textContent = 'Karta raqami';
+        }
+
+        function submitHubP2P() {
+            const card = document.getElementById('hub-p2p-card').value.trim();
+            const amt = parseFloat(document.getElementById('hub-p2p-amount').value);
+            if (card.length < 12) return showToast('To‘g‘ri karta raqamini kiriting!', 'error');
+            if (!amt || amt < 1000) return showToast('Minimal o‘tkazma 1 000 so‘m.', 'error');
+            if (amt > state.uzsBalance) return showToast('Asosiy UZS balansda mablag‘ yetarli emas!', 'error');
+
+            state.uzsBalance -= amt;
+            const bonus = Math.round(amt * 0.005);
+            state.cashbackBalance += bonus;
+            state.spendingByCat['O‘tkazmalar'] += amt;
+
+            state.transactions.unshift({
+                id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                title: `P2P o‘tkazma (••${card.slice(-4)})`,
+                sub: '0% komissiya • Oniy o‘tkazma',
+                amount: -amt,
+                currency: 'UZS',
+                cat: 'transfer',
+                time: 'Hozirgina'
+            });
+
+            saveState();
+            syncAllUI();
+            showToast(`${formatNum(amt)} UZS muvaffaqiyatli o‘tkazildi! (+${formatNum(bonus)} UZS keshbek)`, 'success');
+        }
+
+        function previewHubFx() {
+            const dir = document.getElementById('hub-fx-dir').value;
+            const amt = parseFloat(document.getElementById('hub-fx-amount').value) || 0;
+            const el = document.getElementById('hub-fx-preview');
+            if (dir === 'UZS_TO_USD') el.textContent = `+${formatNum(amt / RATES.USD_UZS, 2)} USD`;
+            else if (dir === 'USD_TO_UZS') el.textContent = `+${formatNum(amt * RATES.USD_UZS)} UZS`;
+            else if (dir === 'UZS_TO_EUR') el.textContent = `+${formatNum(amt / RATES.EUR_UZS, 2)} EUR`;
+        }
+
+        function executeHubFx() {
+            const dir = document.getElementById('hub-fx-dir').value;
+            const amt = parseFloat(document.getElementById('hub-fx-amount').value) || 0;
+            if (amt <= 0) return showToast('Summani kiriting!', 'error');
+
+            if (dir === 'UZS_TO_USD') {
+                if (amt > state.uzsBalance) return showToast('UZS balansida mablag‘ yetarli emas!', 'error');
+                const usd = +(amt / RATES.USD_UZS).toFixed(2);
+                state.uzsBalance -= amt;
+                state.usdBalance += usd;
+                state.transactions.unshift({ id: 'VP-' + Date.now().toString().slice(-5), title: `Valyuta xaridi: +$${usd}`, sub: 'Konvertatsiya UZS → USD', amount: -amt, currency: 'UZS', cat: 'transfer', time: 'Hozirgina' });
+                showToast(`${formatNum(amt)} UZS → $${usd} USD konvertatsiya qilindi!`, 'success');
+            } else if (dir === 'USD_TO_UZS') {
+                if (amt > state.usdBalance) return showToast('USD hisobida mablag‘ yetarli emas!', 'error');
+                const uzs = Math.round(amt * RATES.USD_UZS);
+                state.usdBalance -= amt;
+                state.uzsBalance += uzs;
+                state.transactions.unshift({ id: 'VP-' + Date.now().toString().slice(-5), title: `Valyuta sotuvi: $${amt}`, sub: 'Konvertatsiya USD → UZS', amount: uzs, currency: 'UZS', cat: 'income', time: 'Hozirgina' });
+                showToast(`$${amt} USD → ${formatNum(uzs)} UZS asosiy hisobga tushdi!`, 'success');
+            } else if (dir === 'UZS_TO_EUR') {
+                if (amt > state.uzsBalance) return showToast('UZS balansida mablag‘ yetarli emas!', 'error');
+                const eur = +(amt / RATES.EUR_UZS).toFixed(2);
+                state.uzsBalance -= amt;
+                state.eurBalance += eur;
+                state.transactions.unshift({ id: 'VP-' + Date.now().toString().slice(-5), title: `Yevro xaridi: +€${eur}`, sub: 'Konvertatsiya UZS → EUR', amount: -amt, currency: 'UZS', cat: 'transfer', time: 'Hozirgina' });
+                showToast(`${formatNum(amt)} UZS → €${eur} EUR konvertatsiya qilindi!`, 'success');
+            }
+            saveState();
+            syncAllUI();
+        }
+
+        // Xizmat to'lovlari modali
+        let activeSrvModal = { title: '', rate: 2 };
+        function openServicePayModal(title, label, defaultAcc, rate) {
+            activeSrvModal = { title, rate };
+            document.getElementById('srv-modal-title').textContent = title;
+            document.getElementById('srv-modal-label').textContent = label;
+            document.getElementById('srv-modal-account').value = defaultAcc;
+            document.getElementById('modal-service-pay').classList.remove('hidden');
+            document.getElementById('modal-service-pay').classList.add('flex');
+        }
+
+        function confirmServicePayment() {
+            const acc = document.getElementById('srv-modal-account').value.trim();
+            const amt = parseFloat(document.getElementById('srv-modal-amount').value);
+            if (!acc || !amt || amt < 1000) return showToast('Ma’lumotlarni to‘g‘ri kiriting!', 'error');
+            if (amt > state.uzsBalance) return showToast('Balansda mablag‘ yetarli emas!', 'error');
+
+            state.uzsBalance -= amt;
+            const cb = Math.round(amt * (activeSrvModal.rate / 100));
+            state.cashbackBalance += cb;
+            state.spendingByCat['Kommunal'] += amt;
+
+            state.transactions.unshift({
+                id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                title: activeSrvModal.title.split('(')[0].trim(),
+                sub: `Hisob: ${acc} • +${activeSrvModal.rate}% keshbek`,
+                amount: -amt,
+                currency: 'UZS',
+                cat: 'utility',
+                time: 'Hozirgina'
+            });
+
+            saveState();
+            syncAllUI();
+            closeModal('modal-service-pay');
+            showToast(`To‘lov amalga oshirildi! +${formatNum(cb)} UZS keshbek yozildi.`, 'success');
+        }
+
+        function quickTemplatePay(title, amt, rate) {
+            if (amt > state.uzsBalance) return showToast('Balansda mablag‘ yetarli emas!', 'error');
+            state.uzsBalance -= amt;
+            const cb = Math.round(amt * (rate / 100));
+            state.cashbackBalance += cb;
+            state.spendingByCat['Kommunal'] += amt;
+            state.transactions.unshift({
+                id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                title: title,
+                sub: `Shablon to‘lovi • +${rate}% keshbek`,
+                amount: -amt,
+                currency: 'UZS',
+                cat: 'utility',
+                time: 'Hozirgina'
+            });
+            saveState();
+            syncAllUI();
+            showToast(`${title} to‘landi! (+${formatNum(cb)} UZS keshbek)`, 'success');
+        }
+
+        // =====================================================================
+        // KREDIT VA MUDDATLI TO'LOV (VELONASIYA)
+        // =====================================================================
+        function calculateLoan() {
+            const P = parseFloat(document.getElementById('loan-amount-slider').value);
+            const n = parseInt(document.getElementById('loan-months-slider').value);
+            const r = (23.9 / 100) / 12; // Oylik foiz stavkasi
+            const monthly = (P * r) / (1 - Math.pow(1 + r, -n));
+
+            document.getElementById('loan-amount-val').textContent = formatNum(P) + ' UZS';
+            document.getElementById('loan-months-val').textContent = n + ' oy';
+            document.getElementById('loan-monthly-pay').textContent = formatNum(monthly) + ' UZS';
+        }
+
+        function applyOnlineLoan() {
+            const P = parseFloat(document.getElementById('loan-amount-slider').value);
+            const n = parseInt(document.getElementById('loan-months-slider').value);
+            const r = (23.9 / 100) / 12;
+            const monthly = Math.round((P * r) / (1 - Math.pow(1 + r, -n)));
+
+            const btn = document.getElementById('loan-apply-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Skoring tekshirilmoqda...';
+
+            setTimeout(() => {
+                state.uzsBalance += P;
+                state.loans.push({
+                    id: 'LN-' + Math.floor(1000 + Math.random() * 9000),
+                    amount: P,
+                    months: n,
+                    monthly: monthly
+                });
+                state.transactions.unshift({
+                    id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                    title: 'Onlayn Mikroqarz tushumi',
+                    sub: `${n} oyga • Yillik 23.9%`,
+                    amount: P,
+                    currency: 'UZS',
+                    cat: 'income',
+                    time: 'Hozirgina'
+                });
+                saveState();
+                syncAllUI();
+                btn.disabled = false;
+                btn.textContent = 'Onlayn skoringdan o‘tish va balansga tushirish';
+                showToast(`Tabriklaymiz! ${formatNum(P)} UZS mikroqarz asosiy hisobingizga tushirildi!`, 'success');
+            }, 900);
+        }
+
+        function renderLoansList() {
+            const container = document.getElementById('active-loans-list');
+            if (!state.loans || state.loans.length === 0) return;
+            container.innerHTML = state.loans.map(l => `
+                <div class="p-3.5 rounded-2xl bg-velo-obsidian border border-velo-violet/30 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white text-sm">${formatNum(l.amount)} UZS (${l.months} oy)</div>
+                        <div class="text-[11px] text-slate-400">Shartnoma #${l.id} • Oylik: ${formatNum(l.monthly)} UZS</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-velo-emerald/20 text-velo-emerald font-bold">Faol</span>
+                </div>
+            `).join('');
+        }
+
+        function activateNasiya() {
+            showToast('VeloNasiya 25 000 000 UZS limiti barcha hamkor do‘konlarda faollashtirildi!', 'success');
+        }
+
+        // =====================================================================
+        // OMONATLAR VA MOLIYAVIY TAHLIL (CHART.JS)
+        // =====================================================================
+        let depositCfg = { currency: 'UZS', rate: 24 };
+        function setDepositType(curr, rate) {
+            depositCfg = { currency: curr, rate };
+            const slider = document.getElementById('dep-amount-slider');
+            if (curr === 'USD') {
+                slider.min = 100; slider.max = 20000; slider.step = 100; slider.value = 1000;
+                document.getElementById('dep-type-usd').className = 'p-3.5 rounded-2xl border-2 border-velo-cyan bg-velo-cyan/10 text-left';
+                document.getElementById('dep-type-uzs').className = 'p-3.5 rounded-2xl border border-white/10 bg-velo-obsidian text-left';
+            } else {
+                slider.min = 500000; slider.max = 50000000; slider.step = 500000; slider.value = 5000000;
+                document.getElementById('dep-type-uzs').className = 'p-3.5 rounded-2xl border-2 border-velo-cyan bg-velo-cyan/10 text-left';
+                document.getElementById('dep-type-usd').className = 'p-3.5 rounded-2xl border border-white/10 bg-velo-obsidian text-left';
+            }
+            calcDeposit();
+        }
+
+        function calcDeposit() {
+            const amt = parseFloat(document.getElementById('dep-amount-slider').value);
+            const months = parseInt(document.getElementById('dep-months-slider').value);
+            const profit = amt * (depositCfg.rate / 100) * (months / 12);
+            const total = amt + profit;
+
+            const dec = depositCfg.currency === 'USD' ? 2 : 0;
+            document.getElementById('dep-amount-label').textContent = `${formatNum(amt, dec)} ${depositCfg.currency}`;
+            document.getElementById('dep-months-label').textContent = `${months} oy`;
+            document.getElementById('dep-profit-val').textContent = `+${formatNum(profit, dec)} ${depositCfg.currency}`;
+            document.getElementById('dep-total-val').textContent = `${formatNum(total, dec)} ${depositCfg.currency}`;
+        }
+
+        function openDepositAccount() {
+            const amt = parseFloat(document.getElementById('dep-amount-slider').value);
+            const months = parseInt(document.getElementById('dep-months-slider').value);
+            if (depositCfg.currency === 'UZS') {
+                if (amt > state.uzsBalance) return showToast('UZS balansida mablag‘ yetarli emas!', 'error');
+                state.uzsBalance -= amt;
+            } else {
+                if (amt > state.usdBalance) return showToast('USD hisobida mablag‘ yetarli emas!', 'error');
+                state.usdBalance -= amt;
+            }
+            state.deposits.push({ amount: amt, currency: depositCfg.currency, rate: depositCfg.rate, months });
+            state.transactions.unshift({
+                id: 'VP-' + Math.floor(10000 + Math.random() * 89999),
+                title: `«Velo Maksimal» omonati (${depositCfg.rate}%)`,
+                sub: `${months} oy muddatga ochildi`,
+                amount: -amt,
+                currency: depositCfg.currency,
+                cat: 'transfer',
+                time: 'Hozirgina'
+            });
+            saveState();
+            syncAllUI();
+            showToast(`${formatNum(amt)} ${depositCfg.currency} miqdorida yillik ${depositCfg.rate}% li omonat ochildi!`, 'success');
+        }
+
+        let spendingChartInstance = null;
+        function renderSpendingChart() {
+            const ctx = document.getElementById('spendingChart');
+            if (!ctx) return;
+            const labels = Object.keys(state.spendingByCat);
+            const values = Object.values(state.spendingByCat);
+            const total = values.reduce((a, b) => a + b, 0);
+            document.getElementById('analytics-total-spent').textContent = formatNum(total) + ' UZS';
+
+            if (spendingChartInstance) spendingChartInstance.destroy();
+            spendingChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: ['#06B6D4', '#10B981', '#8B5CF6', '#F59E0B', '#EC4899'],
+                        borderColor: '#0A1024',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#CBD5E1', font: { family: 'Inter', size: 12 }, padding: 14 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // VELOBUSINESS: JONLI QR-KOD GENERATORI
+        // =====================================================================
+        function generateLiveQR() {
+            const name = document.getElementById('qr-biz-name').value || 'VeloPay Merchant';
+            const amt = parseFloat(document.getElementById('qr-biz-amount').value) || 0;
+            document.getElementById('qr-preview-title').textContent = name;
+            document.getElementById('qr-preview-amount').textContent = formatNum(amt) + ' UZS';
+
+            // Matn asosida deterministik pseudo-QR matritsa chizish
+            const seedStr = name + amt;
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+
+            let cells = '';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 10; c++) {
+                    if ((r < 3 && c < 3) || (r < 3 && c > 6) || (r > 6 && c < 3)) continue;
+                    const bit = Math.abs((hash + r * 17 + c * 31) % 3);
+                    if (bit === 0) {
+                        cells += `<rect x="${10 + c * 8}" y="${10 + r * 8}" width="6.5" height="6.5" rx="1" fill="#050814"/>`;
+                    }
+                }
+            }
+
+            document.getElementById('dynamic-qr-box').innerHTML = `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <rect x="6" y="6" width="22" height="22" fill="none" stroke="#050814" stroke-width="4"/>
+                    <rect x="12" y="12" width="10" height="10" fill="#06B6D4"/>
+                    <rect x="72" y="6" width="22" height="22" fill="none" stroke="#050814" stroke-width="4"/>
+                    <rect x="78" y="12" width="10" height="10" fill="#10B981"/>
+                    <rect x="6" y="72" width="22" height="22" fill="none" stroke="#050814" stroke-width="4"/>
+                    <rect x="12" y="78" width="10" height="10" fill="#8B5CF6"/>
+                    ${cells}
+                </svg>
+            `;
+        }
+
+        function simulateQRClientPay() {
+            const amt = parseFloat(document.getElementById('qr-biz-amount').value) || 0;
+            if (amt <= 0) return showToast('Summani kiriting!', 'error');
+            const net = Math.round(amt * 0.996); // 0.4% komissiya chegirilgan
+            state.bizBalance += net;
+            saveState();
+            syncAllUI();
+            showToast(`Mijoz QR orqali ${formatNum(amt)} UZS to‘ladi! Biznes hisobga ${formatNum(net)} UZS tushdi.`, 'success');
+        }
+
+        // Xavfsiz nusxalash va Reset
+        function copyTextSafe(text) {
+            const inp = document.createElement('input');
+            inp.value = text;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+        }
+
+        function resetDemoState() {
+            localStorage.removeItem('velopay_superapp_v1');
+            state = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            syncAllUI();
+            showToast('Barcha demo balanslar va kartalar dastlabki holatga qaytarildi.', 'info');
+        }
+
+        // Sahifa yuklanganda ishga tushirish
+        window.addEventListener('DOMContentLoaded', () => {
+            switchMainView('landing');
+            calcLandingCurrency();
+            calculateLoan();
+            calcDeposit();
+            previewHubFx();
+            generateLiveQR();
+        });
+    </script>
+</body>
+</html>
